@@ -8,35 +8,20 @@ on:
 jobs:
   build:
     runs-on: windows-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Setup MSVC
-        uses: microsoft/setup-msbuild@v2
+        uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Build main payload
+      - name: Build EXEs
         shell: cmd
         run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          cl /EHsc /O2 /std:c++17 annoyware.cpp ^
-             /link ole32.lib oleaut32.lib wbemuuid.lib shell32.lib ^
-             /OUT:wupd.exe /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup
+          cl /EHsc /O2 annoyware.cpp /Fe:annoyware.exe user32.lib gdi32.lib advapi32.lib shell32.lib winmm.lib
+          cl /EHsc /O2 test_annoyware.cpp /Fe:test_annoyware.exe user32.lib gdi32.lib advapi32.lib shell32.lib winmm.lib
 
-      - name: Build test harness
-        shell: cmd
-        run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          cl /EHsc /O2 /std:c++17 test_annoyware.cpp ^
-             /link ole32.lib oleaut32.lib wbemuuid.lib shell32.lib ^
-             /OUT:aw_test.exe /SUBSYSTEM:CONSOLE
-
-      - name: Upload artifacts
+      - name: Upload EXEs
         uses: actions/upload-artifact@v4
         with:
-          name: annoyware-build
-          path: |
-            wupd.exe
-            aw_test.exe
-          retention-days: 7
+          name: annoyware-exe
+          path: "*.exe"
